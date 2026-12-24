@@ -54,6 +54,13 @@ AINESTRA_API_KEY="sk-your-ainestra-key" node ./bin/ainestra-mcp.mjs
 npm test
 ```
 
+## Related Open-Source Tools
+
+- [ainestra-cli](https://github.com/AthrunChen/ainestra-cli) — Zero-dependency CLI for chat, image, video, music & 3D generation
+- [ai-model-price-bench](https://github.com/AthrunChen/ai-model-price-bench) — Live multi-model pricing comparison, cache-savings estimator & TTFT benchmarker
+- [coding-agent-env-setup](https://github.com/AthrunChen/coding-agent-env-setup) — Unified config generator & env doctor for Claude Code, Codex, OpenCode, CCR, Cline & HyperFrames
+- [storyboard-asset-kit](https://github.com/AthrunChen/storyboard-asset-kit) — AI video storyboard, HTML timeline & batch asset CLI for HyperFrames, OpenMotion & Toonflow
+
 ## License
 
 MIT © 2026 [Ainestra Cloud](https://ainestracloud.com/)
