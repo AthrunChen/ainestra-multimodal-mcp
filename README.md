@@ -1,0 +1,51 @@
+# `@ainestracloud/multimodal-mcp`
+
+Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling 4.0/4.5, Wan 3.0, MiniMax H3, MAGI-2)**, **Music & Vocal Stems (Suno v5/v6)**, **3D Meshes & Retopology (Tripo v3.1, HiTem3D, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5)** through zero-dependency Node.js stdio.
+
+- **Official Website**: [https://ainestracloud.com/](https://ainestracloud.com/) ([简体中文](https://ainestracloud.com/zh-hans/))
+- **Live 7-Day Status & TTFT**: [https://ainestracloud.com/status/](https://ainestracloud.com/status/)
+- **Complete Technical Docs**: [https://docs.ainestracloud.com/](https://docs.ainestracloud.com/)
+- **Transparent Pricing**: `¥1 = $5 credits` (`$1 = ¥0.20`), zero-cost `/v1/videos/estimate` & `/v1/3d/estimate`.
+
+## Quick Install (Zero Dependencies, Node >= 18)
+
+Add to Claude Desktop (`claude_desktop_config.json`), Cursor, or Claude Code MCP settings:
+
+```json
+{
+  "mcpServers": {
+    "ainestra-multimodal": {
+      "command": "npx",
+      "args": ["-y", "@ainestracloud/multimodal-mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key",
+        "AINESTRA_BASE_URL": "https://api.ainestracloud.com"
+      }
+    }
+  }
+}
+```
+
+## Included MCP Tools (9)
+
+| Tool | Endpoint | Description |
+| --- | --- | --- |
+| `list_models` | `GET /v1/models` / `/v1/videos/models` | Zero-cost model & video capability discovery |
+| `estimate_video_cost` | `POST /v1/videos/estimate` | Zero-cost pre-flight quote before rendering |
+| `generate_video` | `POST /v1/videos` | Async video generation with automatic `Idempotency-Key` |
+| `get_video_task` | `GET /v1/videos/{task_id}` | Poll task status & signed MP4 CDN download URL |
+| `generate_image_async` | `POST /v1/images/generations/async` | Async 1K–4K/8K image generation & polling |
+| `generate_music` | `POST /v1/music/generations` | Suno v5/v6 full song generation |
+| `music_action` | `POST /v1/music/actions/{action}` | `cover`, `stems` (vocal/instrumental split), `extend`, `upsample-tags` |
+| `generate_3d` | `POST /v1/3d/generations` | Text/Image-to-3D GLB mesh generation |
+| `threed_action` | `POST /v1/3d/actions/{action}` | `convert` (GLB→OBJ/FBX), `retopology`, `segment`, `complete` |
+
+## Testing
+
+```bash
+npm test
+```
+
+## License
+
+MIT © 2026 [Ainestra Cloud](https://ainestracloud.com/)

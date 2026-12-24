@@ -1,0 +1,23 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - ainestraApiKey
+    properties:
+      ainestraApiKey:
+        type: string
+        description: Your Ainestra Cloud API key (create at https://api.ainestracloud.com/keys)
+      ainestraBaseUrl:
+        type: string
+        default: https://api.ainestracloud.com
+        description: API base URL (default https://api.ainestracloud.com)
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["bin/ainestra-mcp.mjs"],
+      env: {
+        AINESTRA_API_KEY: config.ainestraApiKey,
+        AINESTRA_BASE_URL: config.ainestraBaseUrl || "https://api.ainestracloud.com"
+      }
+    })

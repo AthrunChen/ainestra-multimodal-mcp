@@ -1,0 +1,220 @@
+export const TOOL_DEFINITIONS = [
+  {
+    name: "list_models",
+    description:
+      "List available models on your Ainestra Cloud API key (zero cost). Set scope='videos' to fetch live video capability schemas and pricing tiers, or scope='all' for GET /v1/models.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        scope: { type: "string", enum: ["all", "videos"], default: "all" },
+      },
+    },
+  },
+  {
+    name: "estimate_video_cost",
+    description:
+      "Zero-cost pre-flight cost estimation and parameter validation via POST /v1/videos/estimate before submitting a video render.",
+    inputSchema: {
+      type: "object",
+      required: ["model"],
+      properties: {
+        model: { type: "string", description: "Target video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P)" },
+        duration: { type: "number", description: "Clip duration in seconds (e.g. 5 or 10)" },
+        aspect_ratio: { type: "string", description: "Aspect ratio (e.g. 16:9, 9:16, 1:1)" },
+        resolution: { type: "string", description: "Optional resolution tier (e.g. 720p, 1080p)" },
+      },
+    },
+  },
+  {
+    name: "generate_video",
+    description:
+      "Submit an async video generation job via POST /v1/videos (Seedance, Veo 3.1, Kling, Wan, MiniMax H3, MAGI-2) with automatic Idempotency-Key protection.",
+    inputSchema: {
+      type: "object",
+      required: ["model", "prompt"],
+      properties: {
+        model: { type: "string" },
+        prompt: { type: "string" },
+        duration: { type: "number", default: 5 },
+        aspect_ratio: { type: "string", default: "16:9" },
+        image_url: { type: "string", description: "Optional HTTPS image URL for image-to-video" },
+        wait: { type: "boolean", default: false, description: "Wait and poll until completion (up to timeout_sec)" },
+        timeout_sec: { type: "number", default: 300 },
+      },
+    },
+  },
+  {
+    name: "get_video_task",
+    description: "Poll status and fetch final CDN MP4 URL for a video task via GET /v1/videos/{task_id}.",
+    inputSchema: {
+      type: "object",
+      required: ["task_id"],
+      properties: { task_id: { type: "string" } },
+    },
+  },
+  {
+    name: "generate_image_async",
+    description:
+      "Submit an async 1K–4K/8K image generation job via POST /v1/images/generations/async (GPT Image 2.6, Seedream 5.5, Grok Imagine 2.0) with optional polling.",
+    inputSchema: {
+      type: "object",
+      required: ["model", "prompt"],
+      properties: {
+        model: { type: "string", default: "gpt-image-2.6-sunburst" },
+        prompt: { type: "string" },
+        size: { type: "string", default: "2048x2048" },
+        response_format: { type: "string", enum: ["url", "b64_json"], default: "url" },
+        wait: { type: "boolean", default: true },
+        timeout_sec: { type: "number", default: 180 },
+      },
+    },
+  },
+  {
+    name: "generate_music",
+    description:
+      "Generate full songs via POST /v1/music/generations (Suno v5 / v6 / v6-mini / v6-wild) with automatic Idempotency-Key.",
+    inputSchema: {
+      type: "object",
+      required: ["model", "prompt"],
+      properties: {
+        model: { type: "string", default: "suno-v6" },
+        prompt: { type: "string" },
+        make_instrumental: { type: "boolean", default: false },
+        tags: { type: "string", description: "Optional genre/mood tags" },
+        title: { type: "string", description: "Optional track title" },
+        wait: { type: "boolean", default: false },
+        timeout_sec: { type: "number", default: 240 },
+      },
+    },
+  },
+  {
+    name: "music_action",
+    description:
+      "Execute secondary music actions via POST /v1/music/actions/{action}: cover, stems (vocal/instrumental split), extend, or upsample-tags.",
+    inputSchema: {
+      type: "object",
+      required: ["action", "payload"],
+      properties: {
+        action: { type: "string", enum: ["cover", "stems", "extend", "upsample-tags"] },
+        payload: { type: "object", description: "Action-specific JSON body (e.g. parent_task_id, stem_mode)" },
+      },
+    },
+  },
+  {
+    name: "generate_3d",
+    description:
+      "Generate 3D meshes (GLB) via POST /v1/3d/generations (Tripo v3.1, HiTem3D v2.1, Trellis) from text or image URL.",
+    inputSchema: {
+      type: "object",
+      required: ["model"],
+      properties: {
+        model: { type: "string", default: "tripo-h-v3.1-text-to-3d" },
+        prompt: { type: "string" },
+        image_url: { type: "string" },
+        wait: { type: "boolean", default: false },
+        timeout_sec: { type: "number", default: 300 },
+      },
+    },
+  },
+  {
+    name: "threed_action",
+    description:
+      "Run 3D post-processing actions via POST /v1/3d/actions/{action}: convert (GLB->OBJ/FBX), retopology, segment, or complete.",
+    inputSchema: {
+      type: "object",
+      required: ["action", "payload"],
+      properties: {
+        action: { type: "string", enum: ["convert", "retopology", "segment", "complete"] },
+        payload: { type: "object" },
+      },
+    },
+  },
+];
+
+export async function dispatchTool(client, name, args = {}) {
+  switch (name) {
+    case "list_models": {
+      const path = args.scope === "videos" ? "/v1/videos/models" : "/v1/models";
+      return client.request("GET", path);
+    }
+    case "estimate_video_cost": {
+      const body = { model: args.model };
+      if (args.duration !== undefined) body.duration = args.duration;
+      if (args.aspect_ratio) body.aspect_ratio = args.aspect_ratio;
+      if (args.resolution) body.resolution = args.resolution;
+      return client.request("POST", "/v1/videos/estimate", { body });
+    }
+    case "generate_video": {
+      const body = {
+        model: args.model,
+        prompt: args.prompt,
+        duration: args.duration ?? 5,
+        aspect_ratio: args.aspect_ratio || "16:9",
+      };
+      if (args.image_url) body.image_url = args.image_url;
+      const submitted = await client.request("POST", "/v1/videos", { body, idempotencyPrefix: "mcp-vid" });
+      if (args.wait && (submitted.id || submitted.task_id)) {
+        const tid = submitted.id || submitted.task_id;
+        return client.pollUntilDone(`/v1/videos/${encodeURIComponent(tid)}`, { timeoutSec: args.timeout_sec ?? 300 });
+      }
+      return submitted;
+    }
+    case "get_video_task": {
+      return client.request("GET", `/v1/videos/${encodeURIComponent(args.task_id)}`);
+    }
+    case "generate_image_async": {
+      const body = {
+        model: args.model || "gpt-image-2.6-sunburst",
+        prompt: args.prompt,
+        size: args.size || "2048x2048",
+        response_format: args.response_format || "url",
+      };
+      const submitted = await client.request("POST", "/v1/images/generations/async", { body });
+      const pollPath = submitted.poll_url || (submitted.id ? `/v1/images/tasks/${encodeURIComponent(submitted.id)}` : null);
+      if (args.wait !== false && pollPath) {
+        return client.pollUntilDone(pollPath, { timeoutSec: args.timeout_sec ?? 180, intervalSec: 3 });
+      }
+      return submitted;
+    }
+    case "generate_music": {
+      const body = {
+        model: args.model || "suno-v6",
+        prompt: args.prompt,
+        make_instrumental: Boolean(args.make_instrumental),
+      };
+      if (args.tags) body.tags = args.tags;
+      if (args.title) body.title = args.title;
+      const submitted = await client.request("POST", "/v1/music/generations", { body, idempotencyPrefix: "mcp-mus" });
+      if (args.wait && (submitted.id || submitted.task_id)) {
+        const tid = submitted.id || submitted.task_id;
+        return client.pollUntilDone(`/v1/music/tasks/${encodeURIComponent(tid)}`, { timeoutSec: args.timeout_sec ?? 240 });
+      }
+      return submitted;
+    }
+    case "music_action": {
+      return client.request("POST", `/v1/music/actions/${encodeURIComponent(args.action)}`, {
+        body: args.payload || {},
+        idempotencyPrefix: `mcp-mus-${args.action}`,
+      });
+    }
+    case "generate_3d": {
+      const body = { model: args.model || "tripo-h-v3.1-text-to-3d" };
+      if (args.prompt) body.prompt = args.prompt;
+      if (args.image_url) body.image_url = args.image_url;
+      const submitted = await client.request("POST", "/v1/3d/generations", { body, idempotencyPrefix: "mcp-3d" });
+      if (args.wait && (submitted.id || submitted.task_id)) {
+        const tid = submitted.id || submitted.task_id;
+        return client.pollUntilDone(`/v1/3d/tasks/${encodeURIComponent(tid)}`, { timeoutSec: args.timeout_sec ?? 300 });
+      }
+      return submitted;
+    }
+    case "threed_action": {
+      return client.request("POST", `/v1/3d/actions/${encodeURIComponent(args.action)}`, {
+        body: args.payload || {},
+        idempotencyPrefix: `mcp-3d-${args.action}`,
+      });
+    }
+    default:
+      throw new Error(`Unknown tool: ${name}`);
+  }
+}

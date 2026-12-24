@@ -1,0 +1,98 @@
+import readline from "node:readline";
+import { AinestraClient } from "./client.mjs";
+import { TOOL_DEFINITIONS, dispatchTool } from "./tools.mjs";
+
+const PROTOCOL_VERSION = "2024-11-05";
+const SERVER_INFO = { name: "ainestra-multimodal-mcp", version: "1.0.0" };
+
+export async function handleJsonRpcMessage(msg, client) {
+  if (!msg || msg.jsonrpc !== "2.0" || !msg.method) {
+    return null;
+  }
+  const hasId = Object.prototype.hasOwnProperty.call(msg, "id") && msg.id !== undefined;
+
+  try {
+    if (msg.method === "initialize") {
+      return {
+        jsonrpc: "2.0",
+        id: msg.id,
+        result: {
+          protocolVersion: PROTOCOL_VERSION,
+          capabilities: { tools: {} },
+          serverInfo: SERVER_INFO,
+        },
+      };
+    }
+    if (msg.method === "notifications/initialized" || msg.method === "initialized") {
+      return null;
+    }
+    if (msg.method === "ping") {
+      return hasId ? { jsonrpc: "2.0", id: msg.id, result: {} } : null;
+    }
+    if (msg.method === "tools/list") {
+      return {
+        jsonrpc: "2.0",
+        id: msg.id,
+        result: { tools: TOOL_DEFINITIONS },
+      };
+    }
+    if (msg.method === "tools/call") {
+      const { name, arguments: toolArgs } = msg.params || {};
+      try {
+        const output = await dispatchTool(client, name, toolArgs || {});
+        return {
+          jsonrpc: "2.0",
+          id: msg.id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(output, null, 2) }],
+          },
+        };
+      } catch (err) {
+        return {
+          jsonrpc: "2.0",
+          id: msg.id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: String(err?.message || err) }],
+          },
+        };
+      }
+    }
+    if (!hasId) return null;
+    return {
+      jsonrpc: "2.0",
+      id: msg.id,
+      error: { code: -32601, message: `Method not found: ${msg.method}` },
+    };
+  } catch (err) {
+    if (!hasId) return null;
+    return {
+      jsonrpc: "2.0",
+      id: msg.id,
+      error: { code: -32603, message: String(err?.message || err) },
+    };
+  }
+}
+
+export function startStdioServer({ apiKey, baseUrl, input = process.stdin, output = process.stdout } = {}) {
+  const client = new AinestraClient({ apiKey, baseUrl });
+  const rl = readline.createInterface({ input, crlfDelay: Infinity });
+  rl.on("line", async (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let msg;
+    try {
+      msg = JSON.parse(trimmed);
+    } catch {
+      output.write(
+        JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }) + "\n"
+      );
+      return;
+    }
+    const resp = await handleJsonRpcMessage(msg, client);
+    if (resp) {
+      output.write(JSON.stringify(resp) + "\n");
+    }
+  });
+  return rl;
+}
