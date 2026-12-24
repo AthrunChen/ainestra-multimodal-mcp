@@ -1,10 +1,10 @@
 # `@ainestracloud/multimodal-mcp`
 
-Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling 4.0/4.5, Wan 3.0, MiniMax H3, MAGI-2)**, **Music & Vocal Stems (Suno v5/v6)**, **3D Meshes & Retopology (Tripo v3.1, HiTem3D, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5)** through zero-dependency Node.js stdio.
+Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling 4.0/4.5, Wan 3.0, MiniMax H3, MAGI-2)**, **Music & Vocal Stems (Suno v5/v6)**, **3D Meshes & Retopology (Tripo v3.1, HiTem3D, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5)** through zero-dependency Node.js stdio.
 
-- **Official Website**: [https://ainestracloud.com/](https://ainestracloud.com/) ([简体中文](https://ainestracloud.com/zh-hans/))
-- **Live 7-Day Status & TTFT**: [https://ainestracloud.com/status/](https://ainestracloud.com/status/)
-- **Complete Technical Docs**: [https://docs.ainestracloud.com/](https://docs.ainestracloud.com/)
+- **Official Website & Get API Key**: [https://ainestracloud.com/](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp) ([简体中文](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp))
+- **Live 7-Day Status & TTFT**: [https://ainestracloud.com/status/](https://ainestracloud.com/status/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
+- **Complete Technical Docs**: [https://docs.ainestracloud.com/](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
 - **Transparent Pricing**: `¥1 = $5 credits` (`$1 = ¥0.20`), zero-cost `/v1/videos/estimate` & `/v1/3d/estimate`.
 
 ## Quick Install (Zero Dependencies, Node >= 18)
