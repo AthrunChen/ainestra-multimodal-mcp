@@ -9,14 +9,14 @@ Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://
 
 ## Quick Install (Zero Dependencies, Node >= 18)
 
-Add to Claude Desktop (`claude_desktop_config.json`), Cursor, or Claude Code MCP settings:
+Add to Claude Desktop (`claude_desktop_config.json`), Cursor, or Claude Code MCP settings directly from GitHub:
 
 ```json
 {
   "mcpServers": {
     "ainestra-multimodal": {
       "command": "npx",
-      "args": ["-y", "@ainestracloud/multimodal-mcp"],
+      "args": ["-y", "github:AthrunChen/ainestra-multimodal-mcp"],
       "env": {
         "AINESTRA_API_KEY": "sk-your-ainestra-key",
         "AINESTRA_BASE_URL": "https://api.ainestracloud.com"
@@ -24,6 +24,14 @@ Add to Claude Desktop (`claude_desktop_config.json`), Cursor, or Claude Code MCP
     }
   }
 }
+```
+
+Or run locally from source / Docker:
+
+```bash
+git clone https://github.com/AthrunChen/ainestra-multimodal-mcp.git
+cd ainestra-multimodal-mcp
+AINESTRA_API_KEY="sk-your-ainestra-key" node ./bin/ainestra-mcp.mjs
 ```
 
 ## Included MCP Tools (9)
