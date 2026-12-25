@@ -29,7 +29,16 @@ Add to Claude Desktop (`claude_desktop_config.json`), Cursor, or Claude Code MCP
 }
 ```
 
-Or install the signed **MCP Bundle (`.mcpb`) Desktop Extension** directly from [GitHub Releases (`v1.3.0`)](https://github.com/AthrunChen/ainestra-multimodal-mcp/releases/latest) or run locally from source / Docker:
+Or run the published **Docker image (GHCR)** directly with zero local Node setup:
+
+```bash
+docker run --rm -i \
+  -e AINESTRA_API_KEY="sk-your-ainestra-key" \
+  -e AINESTRA_BASE_URL="https://api.ainestracloud.com" \
+  ghcr.io/athrunchen/ainestra-multimodal-mcp:latest
+```
+
+Or install the signed **MCP Bundle (`.mcpb`) Desktop Extension** directly from [GitHub Releases (`v1.3.0`)](https://github.com/AthrunChen/ainestra-multimodal-mcp/releases/latest) or run locally from source:
 
 ```bash
 git clone https://github.com/AthrunChen/ainestra-multimodal-mcp.git
