@@ -2,6 +2,14 @@
 
 All notable changes to `@ainestracloud/multimodal-mcp` are documented in this file.
 
+## [1.3.0] - 2026-12-25
+
+### Added
+- Official MCP Bundle (`.mcpb` v0.3 Desktop Extension) packaging script (`npm run build:mcpb`), `manifest.json`, and deterministic GitHub Release artifact with verified `fileSha256`.
+- Official Model Context Protocol Registry (`registry.modelcontextprotocol.io`) `server.json` (`2025-12-11` schema) with GitHub Actions OIDC auto-publishing workflow (`publish-mcp.yml`).
+- OCI ownership annotation (`io.modelcontextprotocol.server.name`) in `Dockerfile`.
+- Upgraded default multimodal model examples to frontier 2026-12 models (`seedance-2.0-mini-720p`, `Veo-3.1-lite-1080P`, `kling-v3-pro`, `gpt-image-2.6-sunburst`, `suno-v6`, `tripo-h-v3.1-text-to-3d`).
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

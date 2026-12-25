@@ -3,7 +3,7 @@
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-athrunchen-ainestra-multimodal-mcp-dd400d14/badge.svg)](https://www.tensorblock.co/mcp/servers/github-athrunchen-ainestra-multimodal-mcp-dd400d14)
 [![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)
 
-Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling 4.0/4.5, Wan 3.0, MiniMax H3, MAGI-2)**, **Music & Vocal Stems (Suno v5/v6)**, **3D Meshes & Retopology (Tripo v3.1, HiTem3D, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5)** through zero-dependency Node.js stdio.
+Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling v3 Pro, MiniMax H3)**, **Music & Vocal Stems (Suno v6, FlowMusic v1, MiniMax Music 2.6)**, **3D Meshes & Retopology (Tripo v3.1/P2, HiTem3D v2, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5, Grok Imagine 2.0)** through zero-dependency Node.js stdio or one-click `.mcpb` Desktop Extension bundle.
 
 - **Official Website & Get API Key**: [https://ainestracloud.com/](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp) ([简体中文](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp))
 - **Live 7-Day Status & TTFT**: [https://ainestracloud.com/status/](https://ainestracloud.com/status/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
@@ -29,7 +29,7 @@ Add to Claude Desktop (`claude_desktop_config.json`), Cursor, or Claude Code MCP
 }
 ```
 
-Or run locally from source / Docker:
+Or install the signed **MCP Bundle (`.mcpb`) Desktop Extension** directly from [GitHub Releases (`v1.3.0`)](https://github.com/AthrunChen/ainestra-multimodal-mcp/releases/latest) or run locally from source / Docker:
 
 ```bash
 git clone https://github.com/AthrunChen/ainestra-multimodal-mcp.git
@@ -52,12 +52,11 @@ AINESTRA_API_KEY="sk-your-ainestra-key" node ./bin/ainestra-mcp.mjs
 | `threed_action` | `POST /v1/3d/actions/{action}` | `convert` (GLB→OBJ/FBX), `retopology`, `segment`, `complete` |
 | `get_public_pricing` | `GET /api/v1/pricing/public` | Live sanitized public pricing & official savings comparison (no API key required) |
 
-## Try & Inspect Online (Glama MCP Directory)
+## Official MCP Registry & Glama Directory
 
-Browse tool schemas, check quality scores, and test this server online using [MCP Inspector](https://glama.ai/mcp/inspector) via our [Glama MCP Server listing](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp):
-
-- View all 10 multimodal tool definitions and security/quality score on [Glama](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)
-- Official MCP Registry metadata included in [`server.json`](server.json) and `https://ainestracloud.com/.well-known/mcp.json`
+- **Official MCP Registry**: Published as `io.github.AthrunChen/ainestra-multimodal-mcp` on [registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io/v0.1/servers?search=ainestra) with verified `.mcpb` bundle SHA-256 (`server.json` `2025-12-11` schema)
+- **Glama MCP Directory (Rated A)**: View all 10 multimodal tool definitions, security/quality score, and test live in [MCP Inspector](https://glama.ai/mcp/inspector) via [Glama](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)
+- **Site Discovery Manifest**: `https://ainestracloud.com/.well-known/mcp.json`
 
 ## Testing
 

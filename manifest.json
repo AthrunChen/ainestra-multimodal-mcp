@@ -1,0 +1,75 @@
+{
+  "manifest_version": "0.3",
+  "name": "ainestra-multimodal-mcp",
+  "display_name": "Ainestra Cloud Multimodal MCP",
+  "version": "1.3.0",
+  "description": "Multimodal MCP server for Ainestra Cloud: Video, 4K Image, Music, 3D generation & live pricing.",
+  "long_description": "Zero-dependency Model Context Protocol (MCP 2025-03-26) server for Ainestra Cloud multimodal APIs: async Video (Seedance 2.0, Veo 3.1, Kling v3 Pro, MiniMax H3), 4K/8K Image (GPT Image 2.6, NanoBanana 3, Seedream 5.5), Music & stems (Suno v6, FlowMusic v1, MiniMax Music 2.6), 3D mesh & retopology (Tripo v3.1/P2, HiTem3D v2, Trellis), and zero-key public pricing discovery.",
+  "author": {
+    "name": "AthrunChen",
+    "url": "https://github.com/AthrunChen"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AthrunChen/ainestra-multimodal-mcp"
+  },
+  "homepage": "https://ainestracloud.com/",
+  "documentation": "https://docs.ainestracloud.com/",
+  "support": "https://github.com/AthrunChen/ainestra-multimodal-mcp/issues",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "multimodal",
+    "video",
+    "image",
+    "music",
+    "3d",
+    "ainestra"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/ainestra-mcp.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/ainestra-mcp.mjs"],
+      "env": {
+        "AINESTRA_API_KEY": "${user_config.api_key}",
+        "AINESTRA_BASE_URL": "${user_config.base_url}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "list_models", "description": "Discover available text, image, video, music, and 3D models." },
+    { "name": "estimate_video_cost", "description": "Zero-cost pre-flight quote before submitting a video render." },
+    { "name": "generate_video", "description": "Submit an async video generation task with automatic Idempotency-Key." },
+    { "name": "get_video_task", "description": "Poll async video task status and signed download URL." },
+    { "name": "generate_image_async", "description": "Generate 1K-4K/8K images asynchronously via GPT Image 2.6, NanoBanana 3, or Seedream 5.5." },
+    { "name": "generate_music", "description": "Generate full songs via Suno v6, FlowMusic v1, or MiniMax Music 2.6." },
+    { "name": "music_action", "description": "Run secondary music actions (stems, cover, extend, upsample-tags)." },
+    { "name": "generate_3d", "description": "Generate 3D GLB meshes via Tripo v3.1/P2, HiTem3D v2, or Trellis." },
+    { "name": "threed_action", "description": "Run secondary 3D mesh actions (convert, retopology, segment, complete)." },
+    { "name": "get_public_pricing", "description": "Fetch live public pricing and official savings comparison without an API key." }
+  ],
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "Ainestra Cloud API Key",
+      "description": "Your Ainestra Cloud API key (get one at https://ainestracloud.com/).",
+      "sensitive": true,
+      "required": true
+    },
+    "base_url": {
+      "type": "string",
+      "title": "Gateway Base URL",
+      "description": "Ainestra Cloud API gateway origin.",
+      "default": "https://api.ainestracloud.com",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}

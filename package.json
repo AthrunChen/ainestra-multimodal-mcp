@@ -1,6 +1,6 @@
 {
   "name": "@ainestracloud/multimodal-mcp",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Official Model Context Protocol (MCP) server for Ainestra Cloud multimodal APIs: Video (Seedance, Veo 3.1, Kling, Wan, MiniMax H3), Music (Suno v6 + stems), 3D (Tripo, HiTem3D, Trellis), 4K/8K Image generation, and live public pricing.",
   "type": "module",
   "license": "MIT",
@@ -31,6 +31,7 @@
     "bin/",
     "src/",
     "README.md",
+    "manifest.json",
     "server.json",
     "smithery.yaml",
     "glama.json"
@@ -40,6 +41,7 @@
   },
   "scripts": {
     "start": "node ./bin/ainestra-mcp.mjs",
+    "build:mcpb": "node ./scripts/build-mcpb.mjs",
     "test": "node --test test/*.test.mjs"
   }
 }

@@ -29,7 +29,7 @@ test("MCP initialize negotiates 2025-03-26 / 2024-11-05 and tools/list exposes a
   );
   assert.equal(initResp.result.protocolVersion, "2025-03-26");
   assert.equal(initResp.result.serverInfo.name, "ainestra-multimodal-mcp");
-  assert.equal(initResp.result.serverInfo.version, "1.2.0");
+  assert.equal(initResp.result.serverInfo.version, "1.3.0");
 
   const legacyInit = await handleJsonRpcMessage(
     { jsonrpc: "2.0", id: 11, method: "initialize", params: { protocolVersion: "2024-11-05" } },
@@ -184,12 +184,22 @@ test("get_public_pricing works without API key and strips internal group fields"
   assert.equal(sanitizePublicPricingPayload({ data: { models: [] } }).models.length, 0);
 });
 
-test("server.json and glama.json follow MCP registry & Glama schema metadata", () => {
+test("server.json, manifest.json, and glama.json follow Official MCP Registry & MCPB v0.3 schema", () => {
   const srv = JSON.parse(fs.readFileSync(path.resolve("server.json"), "utf8"));
-  assert.equal(srv.version, "1.2.0");
+  assert.equal(srv.version, "1.3.0");
   assert.equal(srv.name, "io.github.AthrunChen/ainestra-multimodal-mcp");
+  assert.ok(srv.description.length > 0 && srv.description.length <= 100);
+  assert.equal(srv.packages[0].registryType, "mcpb");
   assert.equal(srv.packages[0].transport.type, "stdio");
-  assert.equal(srv.packages[0].version, "1.2.0");
+  assert.equal(srv.packages[0].version, "1.3.0");
+  assert.match(srv.packages[0].identifier, /^https:\/\/github\.com\/AthrunChen\/ainestra-multimodal-mcp\/releases\/download\/v1\.3\.0\/ainestra-multimodal-mcp\.mcpb$/);
+  assert.match(srv.packages[0].fileSha256, /^[a-f0-9]{64}$/);
+  assert.equal("registryBaseUrl" in srv.packages[0], false);
+  const manifest = JSON.parse(fs.readFileSync(path.resolve("manifest.json"), "utf8"));
+  assert.equal(manifest.manifest_version, "0.3");
+  assert.equal(manifest.version, "1.3.0");
+  assert.equal(manifest.server.entry_point, "bin/ainestra-mcp.mjs");
+  assert.equal(manifest.tools.length, 10);
   const glama = JSON.parse(fs.readFileSync(path.resolve("glama.json"), "utf8"));
   assert.ok(Array.isArray(glama.maintainers) && glama.maintainers.includes("AthrunChen"));
 });

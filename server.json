@@ -1,25 +1,27 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.AthrunChen/ainestra-multimodal-mcp",
-  "description": "Zero-dependency official MCP server for Ainestra Cloud multimodal APIs: Video (Seedance, Veo 3.1, Kling, Wan, MiniMax H3), Music (Suno v6 + stems), 3D (Tripo, HiTem3D, Trellis), 4K/8K Images, and live public pricing.",
-  "status": "active",
+  "title": "Ainestra Cloud Multimodal MCP",
+  "description": "Multimodal MCP server for Ainestra Cloud: Video, 4K Image, Music, 3D generation & live pricing.",
+  "websiteUrl": "https://ainestracloud.com/",
   "repository": {
     "url": "https://github.com/AthrunChen/ainestra-multimodal-mcp",
     "source": "github"
   },
-  "version": "1.2.0",
+  "version": "1.3.0",
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "github:AthrunChen/ainestra-multimodal-mcp",
-      "version": "1.2.0",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/AthrunChen/ainestra-multimodal-mcp/releases/download/v1.3.0/ainestra-multimodal-mcp.mcpb",
+      "version": "1.3.0",
+      "fileSha256": "25a954fed404100511740356d94431315ab2e223d05a519e7c94007af5e623f3",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "AINESTRA_API_KEY",
-          "description": "Ainestra Cloud single-group or multi-group API key (https://ainestracloud.com/).",
+          "description": "Ainestra Cloud API key (https://ainestracloud.com/).",
           "isRequired": true,
           "isSecret": true
         },
