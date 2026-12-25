@@ -12,7 +12,7 @@ export class AinestraClient {
   requireKey() {
     if (!this.apiKey) {
       throw new Error(
-        "AINESTRA_API_KEY is not set. Create an API key at https://api.ainestracloud.com/keys and set AINESTRA_API_KEY."
+        "AINESTRA_API_KEY is not set. Create an API key at https://api.ainestracloud.com/home?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp and set AINESTRA_API_KEY."
       );
     }
   }
@@ -20,7 +20,7 @@ export class AinestraClient {
   async request(method, path, { body, idempotencyPrefix, requireAuth = true } = {}) {
     const headers = {
       Accept: "application/json",
-      "User-Agent": "ainestra-multimodal-mcp/1.1.0 (+https://ainestracloud.com)",
+      "User-Agent": "ainestra-multimodal-mcp/1.2.1 (+https://ainestracloud.com)",
     };
     if (requireAuth) {
       this.requireKey();

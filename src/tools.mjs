@@ -39,7 +39,7 @@ export const TOOL_DEFINITIONS = [
       additionalProperties: false,
       required: ["model"],
       properties: {
-        model: { type: "string", minLength: 1, description: "Target video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P)." },
+        model: { type: "string", minLength: 1, description: "Target video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P, kling-v3-pro, minimax-h3-O)." },
         duration: { type: "number", minimum: 1, maximum: 60, description: "Clip duration in seconds (e.g. 5 or 10)." },
         aspect_ratio: { type: "string", description: "Output frame aspect ratio (e.g. 16:9, 9:16, 1:1)." },
         resolution: { type: "string", description: "Optional resolution tier (e.g. 720p, 1080p)." },
@@ -62,7 +62,7 @@ export const TOOL_DEFINITIONS = [
       additionalProperties: false,
       required: ["model", "prompt"],
       properties: {
-        model: { type: "string", minLength: 1, description: "Video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P, kling-v2-master)." },
+        model: { type: "string", minLength: 1, description: "Video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P, kling-v3-pro, minimax-h3-O)." },
         prompt: { type: "string", minLength: 1, description: "Detailed scene, camera motion, lighting, and subject prompt for video generation." },
         duration: { type: "number", minimum: 1, maximum: 60, default: 5, description: "Target video duration in seconds." },
         aspect_ratio: { type: "string", default: "16:9", description: "Output aspect ratio (e.g. 16:9, 9:16, 1:1)." },
@@ -107,7 +107,7 @@ export const TOOL_DEFINITIONS = [
       additionalProperties: false,
       required: ["model", "prompt"],
       properties: {
-        model: { type: "string", minLength: 1, default: "gpt-image-2.6-sunburst", description: "Image generation model ID (e.g. gpt-image-2.6-sunburst, seedream-5.5)." },
+        model: { type: "string", minLength: 1, default: "gpt-image-2.6-sunburst", description: "Image generation model ID (e.g. gpt-image-2.6-sunburst, gpt-image-2.6-flare, seedream-5.5, grok-imagine-2.0)." },
         prompt: { type: "string", minLength: 1, description: "Visual description prompt for the generated image." },
         size: { type: "string", default: "2048x2048", description: "Output resolution string (e.g. 1024x1024, 2048x2048, 4096x4096)." },
         response_format: {
@@ -137,7 +137,7 @@ export const TOOL_DEFINITIONS = [
       additionalProperties: false,
       required: ["model", "prompt"],
       properties: {
-        model: { type: "string", minLength: 1, default: "suno-v6", description: "Music model ID (e.g. suno-v6, suno-v6-mini, suno-v5)." },
+        model: { type: "string", minLength: 1, default: "suno-v6", description: "Music model ID (e.g. suno-v6, suno-v6-wild, flowmusic-v1, minimax-music-2.6)." },
         prompt: { type: "string", minLength: 1, description: "Lyrics or musical style/mood description for track generation." },
         make_instrumental: { type: "boolean", default: false, description: "Set true to generate an instrumental track without vocals." },
         tags: { type: "string", description: "Optional comma-separated genre, tempo, and mood tags." },
@@ -188,7 +188,7 @@ export const TOOL_DEFINITIONS = [
       additionalProperties: false,
       required: ["model"],
       properties: {
-        model: { type: "string", minLength: 1, default: "tripo-h-v3.1-text-to-3d", description: "3D generation model ID (e.g. tripo-h-v3.1-text-to-3d, hitem3d-v2.1)." },
+        model: { type: "string", minLength: 1, default: "tripo-h-v3.1-text-to-3d", description: "3D generation model ID (e.g. tripo-h-v3.1-text-to-3d, tripo-p-p2-text-to-3d, hitem3d-v2-image-to-3d)." },
         prompt: { type: "string", description: "Text description of the 3D object for text-to-3D generation." },
         image_url: { type: "string", description: "Public HTTPS reference image URL for image-to-3D reconstruction." },
         wait: { type: "boolean", default: false, description: "When true, poll the 3D task until mesh URL is ready." },
