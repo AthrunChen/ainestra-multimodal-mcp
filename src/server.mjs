@@ -2,8 +2,9 @@ import readline from "node:readline";
 import { AinestraClient } from "./client.mjs";
 import { TOOL_DEFINITIONS, dispatchTool } from "./tools.mjs";
 
-const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "ainestra-multimodal-mcp", version: "1.1.0" };
+const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
+const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
+const SERVER_INFO = { name: "ainestra-multimodal-mcp", version: "1.2.0" };
 
 export async function handleJsonRpcMessage(msg, client) {
   if (!msg || msg.jsonrpc !== "2.0" || !msg.method) {
@@ -13,11 +14,15 @@ export async function handleJsonRpcMessage(msg, client) {
 
   try {
     if (msg.method === "initialize") {
+      const requested = msg.params?.protocolVersion;
+      const negotiated = SUPPORTED_PROTOCOL_VERSIONS.includes(requested)
+        ? requested
+        : DEFAULT_PROTOCOL_VERSION;
       return {
         jsonrpc: "2.0",
         id: msg.id,
         result: {
-          protocolVersion: PROTOCOL_VERSION,
+          protocolVersion: negotiated,
           capabilities: { tools: {} },
           serverInfo: SERVER_INFO,
         },

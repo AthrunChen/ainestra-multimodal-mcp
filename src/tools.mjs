@@ -3,10 +3,23 @@ export const TOOL_DEFINITIONS = [
     name: "list_models",
     description:
       "List available models on your Ainestra Cloud API key (zero cost). Set scope='videos' to fetch live video capability schemas and pricing tiers, or scope='all' for GET /v1/models.",
+    annotations: {
+      title: "List Available Ainestra Models",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       properties: {
-        scope: { type: "string", enum: ["all", "videos"], default: "all" },
+        scope: {
+          type: "string",
+          enum: ["all", "videos"],
+          default: "all",
+          description: "Model catalog scope: 'all' for GET /v1/models or 'videos' for GET /v1/videos/models capability metadata.",
+        },
       },
     },
   },
@@ -14,14 +27,22 @@ export const TOOL_DEFINITIONS = [
     name: "estimate_video_cost",
     description:
       "Zero-cost pre-flight cost estimation and parameter validation via POST /v1/videos/estimate before submitting a video render.",
+    annotations: {
+      title: "Estimate Video Render Cost",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["model"],
       properties: {
-        model: { type: "string", description: "Target video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P)" },
-        duration: { type: "number", description: "Clip duration in seconds (e.g. 5 or 10)" },
-        aspect_ratio: { type: "string", description: "Aspect ratio (e.g. 16:9, 9:16, 1:1)" },
-        resolution: { type: "string", description: "Optional resolution tier (e.g. 720p, 1080p)" },
+        model: { type: "string", minLength: 1, description: "Target video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P)." },
+        duration: { type: "number", minimum: 1, maximum: 60, description: "Clip duration in seconds (e.g. 5 or 10)." },
+        aspect_ratio: { type: "string", description: "Output frame aspect ratio (e.g. 16:9, 9:16, 1:1)." },
+        resolution: { type: "string", description: "Optional resolution tier (e.g. 720p, 1080p)." },
       },
     },
   },
@@ -29,43 +50,74 @@ export const TOOL_DEFINITIONS = [
     name: "generate_video",
     description:
       "Submit an async video generation job via POST /v1/videos (Seedance, Veo 3.1, Kling, Wan, MiniMax H3, MAGI-2) with automatic Idempotency-Key protection.",
+    annotations: {
+      title: "Generate AI Video",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["model", "prompt"],
       properties: {
-        model: { type: "string" },
-        prompt: { type: "string" },
-        duration: { type: "number", default: 5 },
-        aspect_ratio: { type: "string", default: "16:9" },
-        image_url: { type: "string", description: "Optional HTTPS image URL for image-to-video" },
-        wait: { type: "boolean", default: false, description: "Wait and poll until completion (up to timeout_sec)" },
-        timeout_sec: { type: "number", default: 300 },
+        model: { type: "string", minLength: 1, description: "Video model ID (e.g. seedance-2.0-mini-720p, Veo-3.1-lite-1080P, kling-v2-master)." },
+        prompt: { type: "string", minLength: 1, description: "Detailed scene, camera motion, lighting, and subject prompt for video generation." },
+        duration: { type: "number", minimum: 1, maximum: 60, default: 5, description: "Target video duration in seconds." },
+        aspect_ratio: { type: "string", default: "16:9", description: "Output aspect ratio (e.g. 16:9, 9:16, 1:1)." },
+        image_url: { type: "string", description: "Optional public HTTPS image URL for image-to-video conditioning." },
+        wait: { type: "boolean", default: false, description: "When true, poll the task until terminal completion or timeout_sec." },
+        timeout_sec: { type: "number", minimum: 5, maximum: 900, default: 300, description: "Maximum polling wait timeout in seconds when wait=true." },
       },
     },
   },
   {
     name: "get_video_task",
     description: "Poll status and fetch final CDN MP4 URL for a video task via GET /v1/videos/{task_id}.",
+    annotations: {
+      title: "Get Video Task Status",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["task_id"],
-      properties: { task_id: { type: "string" } },
+      properties: {
+        task_id: { type: "string", minLength: 1, description: "Video job identifier returned by generate_video." },
+      },
     },
   },
   {
     name: "generate_image_async",
     description:
       "Submit an async 1K–4K/8K image generation job via POST /v1/images/generations/async (GPT Image 2.6, Seedream 5.5, Grok Imagine 2.0) with optional polling.",
+    annotations: {
+      title: "Generate High-Resolution Image (Async)",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["model", "prompt"],
       properties: {
-        model: { type: "string", default: "gpt-image-2.6-sunburst" },
-        prompt: { type: "string" },
-        size: { type: "string", default: "2048x2048" },
-        response_format: { type: "string", enum: ["url", "b64_json"], default: "url" },
-        wait: { type: "boolean", default: true },
-        timeout_sec: { type: "number", default: 180 },
+        model: { type: "string", minLength: 1, default: "gpt-image-2.6-sunburst", description: "Image generation model ID (e.g. gpt-image-2.6-sunburst, seedream-5.5)." },
+        prompt: { type: "string", minLength: 1, description: "Visual description prompt for the generated image." },
+        size: { type: "string", default: "2048x2048", description: "Output resolution string (e.g. 1024x1024, 2048x2048, 4096x4096)." },
+        response_format: {
+          type: "string",
+          enum: ["url", "b64_json"],
+          default: "url",
+          description: "Output delivery format: 'url' for hosted CDN link or 'b64_json' for base64 payload.",
+        },
+        wait: { type: "boolean", default: true, description: "When true, poll the async task until image output is ready." },
+        timeout_sec: { type: "number", minimum: 5, maximum: 600, default: 180, description: "Maximum polling timeout in seconds when wait=true." },
       },
     },
   },
@@ -73,17 +125,25 @@ export const TOOL_DEFINITIONS = [
     name: "generate_music",
     description:
       "Generate full songs via POST /v1/music/generations (Suno v5 / v6 / v6-mini / v6-wild) with automatic Idempotency-Key.",
+    annotations: {
+      title: "Generate AI Music Track",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["model", "prompt"],
       properties: {
-        model: { type: "string", default: "suno-v6" },
-        prompt: { type: "string" },
-        make_instrumental: { type: "boolean", default: false },
-        tags: { type: "string", description: "Optional genre/mood tags" },
-        title: { type: "string", description: "Optional track title" },
-        wait: { type: "boolean", default: false },
-        timeout_sec: { type: "number", default: 240 },
+        model: { type: "string", minLength: 1, default: "suno-v6", description: "Music model ID (e.g. suno-v6, suno-v6-mini, suno-v5)." },
+        prompt: { type: "string", minLength: 1, description: "Lyrics or musical style/mood description for track generation." },
+        make_instrumental: { type: "boolean", default: false, description: "Set true to generate an instrumental track without vocals." },
+        tags: { type: "string", description: "Optional comma-separated genre, tempo, and mood tags." },
+        title: { type: "string", description: "Optional human-readable track title." },
+        wait: { type: "boolean", default: false, description: "When true, poll the music task until completion." },
+        timeout_sec: { type: "number", minimum: 5, maximum: 600, default: 240, description: "Maximum polling wait timeout in seconds when wait=true." },
       },
     },
   },
@@ -91,12 +151,24 @@ export const TOOL_DEFINITIONS = [
     name: "music_action",
     description:
       "Execute secondary music actions via POST /v1/music/actions/{action}: cover, stems (vocal/instrumental split), extend, or upsample-tags.",
+    annotations: {
+      title: "Run Secondary Music Action",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["action", "payload"],
       properties: {
-        action: { type: "string", enum: ["cover", "stems", "extend", "upsample-tags"] },
-        payload: { type: "object", description: "Action-specific JSON body (e.g. parent_task_id, stem_mode)" },
+        action: {
+          type: "string",
+          enum: ["cover", "stems", "extend", "upsample-tags"],
+          description: "Secondary music processing action to execute.",
+        },
+        payload: { type: "object", description: "Action-specific JSON body (e.g. parent_task_id, stem_mode, continue_at)." },
       },
     },
   },
@@ -104,15 +176,23 @@ export const TOOL_DEFINITIONS = [
     name: "generate_3d",
     description:
       "Generate 3D meshes (GLB) via POST /v1/3d/generations (Tripo v3.1, HiTem3D v2.1, Trellis) from text or image URL.",
+    annotations: {
+      title: "Generate 3D Mesh Asset",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["model"],
       properties: {
-        model: { type: "string", default: "tripo-h-v3.1-text-to-3d" },
-        prompt: { type: "string" },
-        image_url: { type: "string" },
-        wait: { type: "boolean", default: false },
-        timeout_sec: { type: "number", default: 300 },
+        model: { type: "string", minLength: 1, default: "tripo-h-v3.1-text-to-3d", description: "3D generation model ID (e.g. tripo-h-v3.1-text-to-3d, hitem3d-v2.1)." },
+        prompt: { type: "string", description: "Text description of the 3D object for text-to-3D generation." },
+        image_url: { type: "string", description: "Public HTTPS reference image URL for image-to-3D reconstruction." },
+        wait: { type: "boolean", default: false, description: "When true, poll the 3D task until mesh URL is ready." },
+        timeout_sec: { type: "number", minimum: 5, maximum: 900, default: 300, description: "Maximum polling timeout in seconds when wait=true." },
       },
     },
   },
@@ -120,12 +200,24 @@ export const TOOL_DEFINITIONS = [
     name: "threed_action",
     description:
       "Run 3D post-processing actions via POST /v1/3d/actions/{action}: convert (GLB->OBJ/FBX), retopology, segment, or complete.",
+    annotations: {
+      title: "Run 3D Mesh Post-Processing Action",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       required: ["action", "payload"],
       properties: {
-        action: { type: "string", enum: ["convert", "retopology", "segment", "complete"] },
-        payload: { type: "object" },
+        action: {
+          type: "string",
+          enum: ["convert", "retopology", "segment", "complete"],
+          description: "3D mesh post-processing operation to execute.",
+        },
+        payload: { type: "object", description: "Action-specific JSON body (e.g. parent_task_id, target_format, face_limit)." },
       },
     },
   },
@@ -133,8 +225,16 @@ export const TOOL_DEFINITIONS = [
     name: "get_public_pricing",
     description:
       "Fetch live, sanitized public model pricing & official savings comparison from GET /api/v1/pricing/public (zero cost, no API key required).",
+    annotations: {
+      title: "Get Public Model Pricing",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: "object",
+      additionalProperties: false,
       properties: {
         provider: {
           type: "string",

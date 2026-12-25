@@ -21,16 +21,36 @@ function makeMockClient(handler) {
   });
 }
 
-test("MCP initialize and tools/list expose all 10 multimodal & pricing tools", async () => {
+test("MCP initialize negotiates 2025-03-26 / 2024-11-05 and tools/list exposes all 10 annotated tools", async () => {
   const client = makeMockClient(() => ({ body: {} }));
-  const initResp = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 1, method: "initialize" }, client);
-  assert.equal(initResp.result.protocolVersion, "2024-11-05");
+  const initResp = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } },
+    client
+  );
+  assert.equal(initResp.result.protocolVersion, "2025-03-26");
   assert.equal(initResp.result.serverInfo.name, "ainestra-multimodal-mcp");
-  assert.equal(initResp.result.serverInfo.version, "1.1.0");
+  assert.equal(initResp.result.serverInfo.version, "1.2.0");
+
+  const legacyInit = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 11, method: "initialize", params: { protocolVersion: "2024-11-05" } },
+    client
+  );
+  assert.equal(legacyInit.result.protocolVersion, "2024-11-05");
 
   const listResp = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, client);
   assert.equal(listResp.result.tools.length, 10);
   assert.equal(listResp.result.tools.length, TOOL_DEFINITIONS.length);
+
+  for (const tool of listResp.result.tools) {
+    assert.ok(tool.annotations && typeof tool.annotations.title === "string" && tool.annotations.title.length > 0, `${tool.name} missing annotations.title`);
+    for (const key of ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"]) {
+      assert.equal(typeof tool.annotations[key], "boolean", `${tool.name} missing boolean annotations.${key}`);
+    }
+    assert.equal(tool.inputSchema.additionalProperties, false, `${tool.name} must set additionalProperties: false`);
+    for (const [propName, propSchema] of Object.entries(tool.inputSchema.properties || {})) {
+      assert.ok(typeof propSchema.description === "string" && propSchema.description.length > 5, `${tool.name}.${propName} missing description`);
+    }
+  }
 });
 
 test("generate_video injects Idempotency-Key and calls /v1/videos", async () => {
@@ -164,9 +184,12 @@ test("get_public_pricing works without API key and strips internal group fields"
   assert.equal(sanitizePublicPricingPayload({ data: { models: [] } }).models.length, 0);
 });
 
-test("server.json follows MCP registry schema metadata", () => {
+test("server.json and glama.json follow MCP registry & Glama schema metadata", () => {
   const srv = JSON.parse(fs.readFileSync(path.resolve("server.json"), "utf8"));
-  assert.equal(srv.version, "1.1.0");
+  assert.equal(srv.version, "1.2.0");
   assert.equal(srv.name, "io.github.AthrunChen/ainestra-multimodal-mcp");
   assert.equal(srv.packages[0].transport.type, "stdio");
+  assert.equal(srv.packages[0].version, "1.2.0");
+  const glama = JSON.parse(fs.readFileSync(path.resolve("glama.json"), "utf8"));
+  assert.ok(Array.isArray(glama.maintainers) && glama.maintainers.includes("AthrunChen"));
 });
