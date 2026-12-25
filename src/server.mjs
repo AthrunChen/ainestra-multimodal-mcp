@@ -3,7 +3,7 @@ import { AinestraClient } from "./client.mjs";
 import { TOOL_DEFINITIONS, dispatchTool } from "./tools.mjs";
 
 const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_INFO = { name: "ainestra-multimodal-mcp", version: "1.0.0" };
+const SERVER_INFO = { name: "ainestra-multimodal-mcp", version: "1.1.0" };
 
 export async function handleJsonRpcMessage(msg, client) {
   if (!msg || msg.jsonrpc !== "2.0" || !msg.method) {

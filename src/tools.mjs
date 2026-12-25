@@ -129,7 +129,44 @@ export const TOOL_DEFINITIONS = [
       },
     },
   },
+  {
+    name: "get_public_pricing",
+    description:
+      "Fetch live, sanitized public model pricing & official savings comparison from GET /api/v1/pricing/public (zero cost, no API key required).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        provider: {
+          type: "string",
+          description: "Optional case-insensitive provider filter (e.g. Anthropic, OpenAI).",
+        },
+      },
+    },
+  },
 ];
+
+export function sanitizePublicPricingPayload(raw, providerFilter = "") {
+  const data = raw?.data || raw || {};
+  const filter = String(providerFilter || "").trim().toLowerCase();
+  const models = Array.isArray(data.models) ? data.models : [];
+  const safeModels = models
+    .filter((m) => !filter || String(m?.provider || "").toLowerCase().includes(filter))
+    .map((m) => ({
+      name: m.name,
+      provider: m.provider,
+      platform: m.platform,
+      source_usd_per_million: m.source_usd_per_million,
+      official_cny_per_million: m.official_cny_per_million,
+      gateway_cny_per_million: m.gateway_cny_per_million,
+      savings_percent: m.savings_percent,
+    }));
+  return {
+    currency: data.currency || "CNY",
+    gateway_factor: data.gateway_factor ?? null,
+    price_catalog_updated_at: data.price_catalog_updated_at || null,
+    models: safeModels,
+  };
+}
 
 export async function dispatchTool(client, name, args = {}) {
   switch (name) {
@@ -213,6 +250,10 @@ export async function dispatchTool(client, name, args = {}) {
         body: args.payload || {},
         idempotencyPrefix: `mcp-3d-${args.action}`,
       });
+    }
+    case "get_public_pricing": {
+      const raw = await client.request("GET", "/api/v1/pricing/public", { requireAuth: false });
+      return sanitizePublicPricingPayload(raw, args.provider);
     }
     default:
       throw new Error(`Unknown tool: ${name}`);

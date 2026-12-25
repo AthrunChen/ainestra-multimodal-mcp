@@ -17,13 +17,15 @@ export class AinestraClient {
     }
   }
 
-  async request(method, path, { body, idempotencyPrefix } = {}) {
-    this.requireKey();
+  async request(method, path, { body, idempotencyPrefix, requireAuth = true } = {}) {
     const headers = {
-      Authorization: `Bearer ${this.apiKey}`,
       Accept: "application/json",
-      "User-Agent": "ainestra-multimodal-mcp/1.0.0 (+https://ainestracloud.com)",
+      "User-Agent": "ainestra-multimodal-mcp/1.1.0 (+https://ainestracloud.com)",
     };
+    if (requireAuth) {
+      this.requireKey();
+      headers.Authorization = `Bearer ${this.apiKey}`;
+    }
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
     }

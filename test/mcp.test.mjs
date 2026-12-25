@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { AinestraClient } from "../src/client.mjs";
 import { handleJsonRpcMessage } from "../src/server.mjs";
-import { TOOL_DEFINITIONS } from "../src/tools.mjs";
+import { TOOL_DEFINITIONS, sanitizePublicPricingPayload } from "../src/tools.mjs";
 
 function makeMockClient(handler) {
   return new AinestraClient({
@@ -19,14 +21,15 @@ function makeMockClient(handler) {
   });
 }
 
-test("MCP initialize and tools/list expose all 9 multimodal tools", async () => {
+test("MCP initialize and tools/list expose all 10 multimodal & pricing tools", async () => {
   const client = makeMockClient(() => ({ body: {} }));
   const initResp = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 1, method: "initialize" }, client);
   assert.equal(initResp.result.protocolVersion, "2024-11-05");
   assert.equal(initResp.result.serverInfo.name, "ainestra-multimodal-mcp");
+  assert.equal(initResp.result.serverInfo.version, "1.1.0");
 
   const listResp = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 2, method: "tools/list" }, client);
-  assert.equal(listResp.result.tools.length, 9);
+  assert.equal(listResp.result.tools.length, 10);
   assert.equal(listResp.result.tools.length, TOOL_DEFINITIONS.length);
 });
 
@@ -109,4 +112,61 @@ test("music_action and threed_action hit exact secondary action endpoints", asyn
     "https://api.ainestracloud.com/v1/music/actions/stems",
     "https://api.ainestracloud.com/v1/3d/actions/retopology",
   ]);
+});
+
+test("get_public_pricing works without API key and strips internal group fields", async () => {
+  let seenAuth = null;
+  const client = new AinestraClient({
+    apiKey: "",
+    baseUrl: "https://api.ainestracloud.com",
+    fetchImpl: async (url, init) => {
+      seenAuth = init.headers.Authorization || null;
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: {
+              currency: "CNY",
+              gateway_factor: 0.2,
+              price_catalog_updated_at: "2026-12-25T00:00:00Z",
+              public_anchor_groups: ["internal-only"],
+              models: [
+                {
+                  name: "deepseek-v4-pro",
+                  provider: "OpenAI",
+                  platform: "openai",
+                  anchor_group: "internal-group",
+                  available_groups: ["g1"],
+                  source_usd_per_million: { input: 1.32, output: 3.96 },
+                  official_cny_per_million: { input: 9.5, output: 28.5 },
+                  gateway_cny_per_million: { input: 0.264, output: 0.792 },
+                  savings_percent: 97.2,
+                },
+              ],
+            },
+          }),
+      };
+    },
+  });
+  const resp = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 8, method: "tools/call", params: { name: "get_public_pricing", arguments: { provider: "openai" } } },
+    client
+  );
+  assert.equal(seenAuth, null);
+  assert.equal(resp.result.isError, undefined);
+  const parsed = JSON.parse(resp.result.content[0].text);
+  assert.equal(parsed.models.length, 1);
+  assert.equal(parsed.models[0].name, "deepseek-v4-pro");
+  assert.equal("anchor_group" in parsed.models[0], false);
+  assert.equal("available_groups" in parsed.models[0], false);
+  assert.equal("public_anchor_groups" in parsed, false);
+  assert.equal(sanitizePublicPricingPayload({ data: { models: [] } }).models.length, 0);
+});
+
+test("server.json follows MCP registry schema metadata", () => {
+  const srv = JSON.parse(fs.readFileSync(path.resolve("server.json"), "utf8"));
+  assert.equal(srv.version, "1.1.0");
+  assert.equal(srv.name, "io.github.AthrunChen/ainestra-multimodal-mcp");
+  assert.equal(srv.packages[0].transport.type, "stdio");
 });
