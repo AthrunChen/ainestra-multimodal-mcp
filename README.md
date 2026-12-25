@@ -1,5 +1,7 @@
 # `@ainestracloud/multimodal-mcp`
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-athrunchen-ainestra-multimodal-mcp-dd400d14/badge.svg)](https://www.tensorblock.co/mcp/servers/github-athrunchen-ainestra-multimodal-mcp-dd400d14)
+
 Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling 4.0/4.5, Wan 3.0, MiniMax H3, MAGI-2)**, **Music & Vocal Stems (Suno v5/v6)**, **3D Meshes & Retopology (Tripo v3.1, HiTem3D, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5)** through zero-dependency Node.js stdio.
 
 - **Official Website & Get API Key**: [https://ainestracloud.com/](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp) ([简体中文](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp))
