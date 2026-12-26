@@ -38,7 +38,7 @@ docker run --rm -i \
   ghcr.io/athrunchen/ainestra-multimodal-mcp:latest
 ```
 
-Or install the signed **MCP Bundle (`.mcpb`) Desktop Extension** directly from [GitHub Releases (`v1.3.0`)](https://github.com/AthrunChen/ainestra-multimodal-mcp/releases/latest) or run locally from source:
+Or install the signed **MCP Bundle (`.mcpb`) Desktop Extension** directly from [GitHub Releases (`v1.4.0`)](https://github.com/AthrunChen/ainestra-multimodal-mcp/releases/latest) or run locally from source:
 
 ```bash
 git clone https://github.com/AthrunChen/ainestra-multimodal-mcp.git

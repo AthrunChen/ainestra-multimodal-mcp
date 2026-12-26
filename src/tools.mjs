@@ -1,3 +1,5 @@
+import { validateHttpsMediaUrl, validateRelativePollPath } from "./client.mjs";
+
 export const TOOL_DEFINITIONS = [
   {
     name: "list_models",
@@ -67,6 +69,7 @@ export const TOOL_DEFINITIONS = [
         duration: { type: "number", minimum: 1, maximum: 60, default: 5, description: "Target video duration in seconds." },
         aspect_ratio: { type: "string", default: "16:9", description: "Output aspect ratio (e.g. 16:9, 9:16, 1:1)." },
         image_url: { type: "string", description: "Optional public HTTPS image URL for image-to-video conditioning." },
+        max_cost_usd: { type: "number", minimum: 0.01, maximum: 500, description: "Optional USD spending ceiling sent via X-Max-Cost header." },
         wait: { type: "boolean", default: false, description: "When true, poll the task until terminal completion or timeout_sec." },
         timeout_sec: { type: "number", minimum: 5, maximum: 900, default: 300, description: "Maximum polling wait timeout in seconds when wait=true." },
       },
@@ -116,6 +119,7 @@ export const TOOL_DEFINITIONS = [
           default: "url",
           description: "Output delivery format: 'url' for hosted CDN link or 'b64_json' for base64 payload.",
         },
+        max_cost_usd: { type: "number", minimum: 0.01, maximum: 500, description: "Optional USD spending ceiling sent via X-Max-Cost header." },
         wait: { type: "boolean", default: true, description: "When true, poll the async task until image output is ready." },
         timeout_sec: { type: "number", minimum: 5, maximum: 600, default: 180, description: "Maximum polling timeout in seconds when wait=true." },
       },
@@ -142,6 +146,7 @@ export const TOOL_DEFINITIONS = [
         make_instrumental: { type: "boolean", default: false, description: "Set true to generate an instrumental track without vocals." },
         tags: { type: "string", description: "Optional comma-separated genre, tempo, and mood tags." },
         title: { type: "string", description: "Optional human-readable track title." },
+        max_cost_usd: { type: "number", minimum: 0.01, maximum: 500, description: "Optional USD spending ceiling sent via X-Max-Cost header." },
         wait: { type: "boolean", default: false, description: "When true, poll the music task until completion." },
         timeout_sec: { type: "number", minimum: 5, maximum: 600, default: 240, description: "Maximum polling wait timeout in seconds when wait=true." },
       },
@@ -191,6 +196,7 @@ export const TOOL_DEFINITIONS = [
         model: { type: "string", minLength: 1, default: "tripo-h-v3.1-text-to-3d", description: "3D generation model ID (e.g. tripo-h-v3.1-text-to-3d, tripo-p-p2-text-to-3d, hitem3d-v2-image-to-3d)." },
         prompt: { type: "string", description: "Text description of the 3D object for text-to-3D generation." },
         image_url: { type: "string", description: "Public HTTPS reference image URL for image-to-3D reconstruction." },
+        max_cost_usd: { type: "number", minimum: 0.01, maximum: 500, description: "Optional USD spending ceiling sent via X-Max-Cost header." },
         wait: { type: "boolean", default: false, description: "When true, poll the 3D task until mesh URL is ready." },
         timeout_sec: { type: "number", minimum: 5, maximum: 900, default: 300, description: "Maximum polling timeout in seconds when wait=true." },
       },
@@ -288,8 +294,12 @@ export async function dispatchTool(client, name, args = {}) {
         duration: args.duration ?? 5,
         aspect_ratio: args.aspect_ratio || "16:9",
       };
-      if (args.image_url) body.image_url = args.image_url;
-      const submitted = await client.request("POST", "/v1/videos", { body, idempotencyPrefix: "mcp-vid" });
+      if (args.image_url) body.image_url = validateHttpsMediaUrl(args.image_url, "image_url");
+      const submitted = await client.request("POST", "/v1/videos", {
+        body,
+        idempotencyPrefix: "mcp-vid",
+        maxCostUsd: args.max_cost_usd,
+      });
       if (args.wait && (submitted.id || submitted.task_id)) {
         const tid = submitted.id || submitted.task_id;
         return client.pollUntilDone(`/v1/videos/${encodeURIComponent(tid)}`, { timeoutSec: args.timeout_sec ?? 300 });
@@ -306,8 +316,16 @@ export async function dispatchTool(client, name, args = {}) {
         size: args.size || "2048x2048",
         response_format: args.response_format || "url",
       };
-      const submitted = await client.request("POST", "/v1/images/generations/async", { body });
-      const pollPath = submitted.poll_url || (submitted.id ? `/v1/images/tasks/${encodeURIComponent(submitted.id)}` : null);
+      const submitted = await client.request("POST", "/v1/images/generations/async", {
+        body,
+        idempotencyPrefix: "mcp-img",
+        maxCostUsd: args.max_cost_usd,
+      });
+      const pollPath = submitted.poll_url
+        ? validateRelativePollPath(submitted.poll_url)
+        : submitted.id
+          ? `/v1/images/tasks/${encodeURIComponent(submitted.id)}`
+          : null;
       if (args.wait !== false && pollPath) {
         return client.pollUntilDone(pollPath, { timeoutSec: args.timeout_sec ?? 180, intervalSec: 3 });
       }
@@ -321,7 +339,11 @@ export async function dispatchTool(client, name, args = {}) {
       };
       if (args.tags) body.tags = args.tags;
       if (args.title) body.title = args.title;
-      const submitted = await client.request("POST", "/v1/music/generations", { body, idempotencyPrefix: "mcp-mus" });
+      const submitted = await client.request("POST", "/v1/music/generations", {
+        body,
+        idempotencyPrefix: "mcp-mus",
+        maxCostUsd: args.max_cost_usd,
+      });
       if (args.wait && (submitted.id || submitted.task_id)) {
         const tid = submitted.id || submitted.task_id;
         return client.pollUntilDone(`/v1/music/tasks/${encodeURIComponent(tid)}`, { timeoutSec: args.timeout_sec ?? 240 });
@@ -337,8 +359,12 @@ export async function dispatchTool(client, name, args = {}) {
     case "generate_3d": {
       const body = { model: args.model || "tripo-h-v3.1-text-to-3d" };
       if (args.prompt) body.prompt = args.prompt;
-      if (args.image_url) body.image_url = args.image_url;
-      const submitted = await client.request("POST", "/v1/3d/generations", { body, idempotencyPrefix: "mcp-3d" });
+      if (args.image_url) body.image_url = validateHttpsMediaUrl(args.image_url, "image_url");
+      const submitted = await client.request("POST", "/v1/3d/generations", {
+        body,
+        idempotencyPrefix: "mcp-3d",
+        maxCostUsd: args.max_cost_usd,
+      });
       if (args.wait && (submitted.id || submitted.task_id)) {
         const tid = submitted.id || submitted.task_id;
         return client.pollUntilDone(`/v1/3d/tasks/${encodeURIComponent(tid)}`, { timeoutSec: args.timeout_sec ?? 300 });

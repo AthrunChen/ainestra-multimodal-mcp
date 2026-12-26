@@ -29,7 +29,7 @@ test("MCP initialize negotiates 2025-03-26 / 2024-11-05 and tools/list exposes a
   );
   assert.equal(initResp.result.protocolVersion, "2025-03-26");
   assert.equal(initResp.result.serverInfo.name, "ainestra-multimodal-mcp");
-  assert.equal(initResp.result.serverInfo.version, "1.3.0");
+  assert.equal(initResp.result.serverInfo.version, "1.4.0");
 
   const legacyInit = await handleJsonRpcMessage(
     { jsonrpc: "2.0", id: 11, method: "initialize", params: { protocolVersion: "2024-11-05" } },
@@ -186,20 +186,85 @@ test("get_public_pricing works without API key and strips internal group fields"
 
 test("server.json, manifest.json, and glama.json follow Official MCP Registry & MCPB v0.3 schema", () => {
   const srv = JSON.parse(fs.readFileSync(path.resolve("server.json"), "utf8"));
-  assert.equal(srv.version, "1.3.0");
+  assert.equal(srv.version, "1.4.0");
   assert.equal(srv.name, "io.github.AthrunChen/ainestra-multimodal-mcp");
   assert.ok(srv.description.length > 0 && srv.description.length <= 100);
   assert.equal(srv.packages[0].registryType, "mcpb");
   assert.equal(srv.packages[0].transport.type, "stdio");
-  assert.equal(srv.packages[0].version, "1.3.0");
-  assert.match(srv.packages[0].identifier, /^https:\/\/github\.com\/AthrunChen\/ainestra-multimodal-mcp\/releases\/download\/v1\.3\.0\/ainestra-multimodal-mcp\.mcpb$/);
+  assert.equal(srv.packages[0].version, "1.4.0");
+  assert.match(srv.packages[0].identifier, /^https:\/\/github\.com\/AthrunChen\/ainestra-multimodal-mcp\/releases\/download\/v1\.4\.0\/ainestra-multimodal-mcp\.mcpb$/);
   assert.match(srv.packages[0].fileSha256, /^[a-f0-9]{64}$/);
   assert.equal("registryBaseUrl" in srv.packages[0], false);
   const manifest = JSON.parse(fs.readFileSync(path.resolve("manifest.json"), "utf8"));
   assert.equal(manifest.manifest_version, "0.3");
-  assert.equal(manifest.version, "1.3.0");
+  assert.equal(manifest.version, "1.4.0");
   assert.equal(manifest.server.entry_point, "bin/ainestra-mcp.mjs");
   assert.equal(manifest.tools.length, 10);
   const glama = JSON.parse(fs.readFileSync(path.resolve("glama.json"), "utf8"));
   assert.ok(Array.isArray(glama.maintainers) && glama.maintainers.includes("AthrunChen"));
+});
+
+test("v1.4.0 security & resilience: enforces HTTPS baseUrl/image_url/relative poll_url, X-Max-Cost, and idempotent 429 retry", async () => {
+  assert.throws(() => new AinestraClient({ apiKey: "k", baseUrl: "http://api.ainestracloud.com" }), /https:\/\//i);
+  assert.throws(() => new AinestraClient({ apiKey: "k", baseUrl: "file:///etc/passwd" }), /https:\/\//i);
+  assert.throws(() => new AinestraClient({ apiKey: "k", baseUrl: "https://user:pass@api.ainestracloud.com" }), /credentials/i);
+
+  const seenHeaders = [];
+  let attempts = 0;
+  const client = new AinestraClient({
+    apiKey: "unit-test-token",
+    baseUrl: "https://api.ainestracloud.com",
+    sleepFn: async () => {},
+    fetchImpl: async (url, init) => {
+      attempts += 1;
+      seenHeaders.push({ url, redirect: init.redirect, headers: { ...init.headers } });
+      if (attempts === 1) {
+        return { ok: false, status: 429, headers: new Headers({ "retry-after": "1" }), text: async () => '{"error":{"message":"rate limited"}}' };
+      }
+      return { ok: true, status: 202, headers: new Headers(), text: async () => JSON.stringify({ id: "mus_9", status: "queued" }) };
+    },
+  });
+
+  const resp = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 99,
+      method: "tools/call",
+      params: {
+        name: "generate_music",
+        arguments: { model: "suno-v6", prompt: "noir synthwave", max_cost_usd: 0.75 },
+      },
+    },
+    client
+  );
+  assert.equal(resp.result.isError, undefined);
+  assert.equal(attempts, 2);
+  assert.equal(seenHeaders[0].redirect, "error");
+  assert.equal(seenHeaders[0].headers["X-Max-Cost"], "0.75");
+  assert.equal(seenHeaders[0].headers["Idempotency-Key"], seenHeaders[1].headers["Idempotency-Key"]);
+
+  const badImgResp = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 100,
+      method: "tools/call",
+      params: { name: "generate_3d", arguments: { model: "hitem3d-v2-image-to-3d", image_url: "http://127.0.0.1/internal.png" } },
+    },
+    client
+  );
+  assert.equal(badImgResp.result.isError, true);
+  assert.match(badImgResp.result.content[0].text, /https:\/\//i);
+
+  const badPollClient = makeMockClient(() => ({ status: 202, body: { id: "img_x", poll_url: "https://evil.example.com/steal" } }));
+  const badPollResp = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 101,
+      method: "tools/call",
+      params: { name: "generate_image_async", arguments: { model: "gpt-image-2.6-sunburst", prompt: "cube", wait: true } },
+    },
+    badPollClient
+  );
+  assert.equal(badPollResp.result.isError, true);
+  assert.match(badPollResp.result.content[0].text, /unsafe poll_url/i);
 });

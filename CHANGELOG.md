@@ -2,6 +2,13 @@
 
 All notable changes to `@ainestracloud/multimodal-mcp` are documented in this file.
 
+## [1.4.0] - 2026-12-26
+
+### Security & Reliability
+- Enforced strict HTTPS-only URL validation on `AINESTRA_BASE_URL` and multimodal `image_url` inputs, plus relative-path-only `poll_url` validation and `redirect: "error"` to prevent SSRF and credential/authorization leaks.
+- Added idempotent `429`/`502`/`503`/`504` retry with bounded `Retry-After` backoff reusing the exact `Idempotency-Key` across async video, image, music, and 3D submissions to prevent double billing on transient errors.
+- Added optional per-call `max_cost_usd` (`X-Max-Cost`) spend ceiling parameter to `generate_video`, `generate_image_async`, `generate_music`, and `generate_3d`, plus automatic `Idempotency-Key` generation for async image jobs.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added
