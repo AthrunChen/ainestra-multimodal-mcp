@@ -1,14 +1,39 @@
 # `@ainestracloud/multimodal-mcp`
 
+**English** | [简体中文](./README.zh-CN.md)
+
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-athrunchen-ainestra-multimodal-mcp-dd400d14/badge.svg)](https://www.tensorblock.co/mcp/servers/github-athrunchen-ainestra-multimodal-mcp-dd400d14)
 [![Glama MCP Server Score](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp/badges/score.svg)](https://glama.ai/mcp/servers/AthrunChen/ainestra-multimodal-mcp)
 
-Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, and OpenClaw agents to generate **Videos (Seedance 2.0/2.6, Google Veo 3.1, Kling v3 Pro, MiniMax H3)**, **Music & Vocal Stems (Suno v6, FlowMusic v1, MiniMax Music 2.6)**, **3D Meshes & Retopology (Tripo v3.1/P2, HiTem3D v2, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5, Grok Imagine 2.0)** through zero-dependency Node.js stdio or one-click `.mcpb` Desktop Extension bundle.
+Official **Model Context Protocol (MCP)** server for **[Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)** — enabling Claude Desktop, Claude Code, Cursor, Cline, Codex, Cherry Studio, and OpenClaw agents to generate **Videos (Seedance 2.0/2.5, Google Veo 3.1, Kling v3/v4 Pro, MiniMax H3)**, **Music & Vocal Stems (Suno v6, FlowMusic v1, MiniMax Music 2.6)**, **3D Meshes & Retopology (Tripo v3.1/P2, HiTem3D v2, Trellis)**, and **4K/8K Images (GPT Image 2.6, NanoBanana 3, Seedream 5.5, Grok Imagine 2.0)** through zero-dependency Node.js stdio, multi-arch GHCR Docker, or one-click `.mcpb` Desktop Extension bundle.
 
-- **Official Website & Get API Key**: [https://ainestracloud.com/](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp) ([简体中文](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp))
-- **Live 7-Day Status & TTFT**: [https://ainestracloud.com/status/](https://ainestracloud.com/status/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
-- **Complete Technical Docs**: [https://docs.ainestracloud.com/](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
+- **Official Website & Get API Key**: [Ainestra Cloud Console](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp) ([简体中文官网](https://ainestracloud.com/zh-hans/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp))
+- **Live 7-Day Status & TTFT**: [Status Page](https://ainestracloud.com/status/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
+- **Complete Technical Docs**: [Developer Docs](https://docs.ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)
 - **Transparent Pricing**: `¥1 = $5 credits` (`$1 = ¥0.20`), zero-cost `/v1/videos/estimate` & `/v1/3d/estimate`.
+
+## One-Click Client Configs (`configs/`)
+
+Copy-paste ready templates (replace `sk-your-ainestra-key` with your [Ainestra API key](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)):
+
+- **Claude Desktop**: [`configs/claude-desktop.json`](./configs/claude-desktop.json)
+- **Cursor**: [`configs/cursor-mcp.json`](./configs/cursor-mcp.json)
+- **Cline / Roo Code** (with read-only tools pre-approved): [`configs/cline-mcp.json`](./configs/cline-mcp.json)
+- **Zero-Node Multi-Arch GHCR Docker**: [`configs/docker-ghcr-mcp.json`](./configs/docker-ghcr-mcp.json)
+- **Claude Code CLI (1-command install)**:
+  ```bash
+  claude mcp add ainestra-multimodal -e AINESTRA_API_KEY="sk-your-ainestra-key" -- npx -y github:AthrunChen/ainestra-multimodal-mcp
+  ```
+
+## Built-In 1-Click MCP Studio Prompts (`prompts/list`)
+
+Supported natively by Claude Desktop, Claude Code (`/mcp__ainestra-multimodal__...`), Cursor, and Cherry Studio — each prompt enforces zero-cost pre-flight quotes (`estimate_video_cost`) and per-job spending ceilings (`X-Max-Cost`):
+
+| MCP Prompt | Modality Chain | Default Models |
+| --- | --- | --- |
+| `short_drama_production_studio` | Quote → 9:16 Keyframe → Image-to-Video → Original BGM | `gpt-image-2.6-sunburst` → `seedance-2.0-mini-720p` → `suno-v6` |
+| `ecommerce_3d_promo_studio` | 2K Studio Poster → Image-to-3D GLB → 1080p Product Reveal | `gpt-image-2.6-flare` → `hitem3d-v2-image-to-3d` → `Veo-3.1-lite-1080P` |
+| `commercial_mv_4_modality_studio` | Full Song + Stems → Album Visual → 1080p MV Shot → 3D Prop | `flowmusic-v1` / `suno-v6` → `gpt-image-2.6-flare` → `Veo-3.1-lite-1080P` → `tripo-p-p2-text-to-3d` |
 
 ## Quick Install (Zero Dependencies, Node >= 18)
 
@@ -88,4 +113,4 @@ npm test
 - [storyboard-asset-kit](https://github.com/AthrunChen/storyboard-asset-kit) — Multimodal storyboard-to-video asset pipeline CLI
 ## License
 
-MIT © 2026 [Ainestra Cloud](https://ainestracloud.com/)
+MIT © 2026 [Ainestra Cloud](https://ainestracloud.com/?utm_source=github&utm_medium=oss&utm_campaign=ainestra-multimodal-mcp)

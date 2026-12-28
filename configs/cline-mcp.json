@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "ainestra-multimodal": {
+      "command": "npx",
+      "args": ["-y", "github:AthrunChen/ainestra-multimodal-mcp"],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key",
+        "AINESTRA_BASE_URL": "https://api.ainestracloud.com"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "list_models",
+        "estimate_video_cost",
+        "get_video_task",
+        "get_public_pricing"
+      ]
+    }
+  }
+}

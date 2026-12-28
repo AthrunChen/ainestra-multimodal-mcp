@@ -268,3 +268,102 @@ test("v1.4.0 security & resilience: enforces HTTPS baseUrl/image_url/relative po
   assert.equal(badPollResp.result.isError, true);
   assert.match(badPollResp.result.content[0].text, /unsafe poll_url/i);
 });
+
+test("MCP prompts/list and prompts/get expose 3 budget-guarded multimodal studio workflows", async () => {
+  const client = makeMockClient(() => ({ body: {} }));
+  const initResp = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 200, method: "initialize", params: { protocolVersion: "2025-03-26" } },
+    client
+  );
+  assert.ok(initResp.result.capabilities.prompts && typeof initResp.result.capabilities.prompts === "object");
+
+  const listResp = await handleJsonRpcMessage({ jsonrpc: "2.0", id: 201, method: "prompts/list" }, client);
+  assert.equal(listResp.result.prompts.length, 3);
+  const names = listResp.result.prompts.map((p) => p.name);
+  assert.deepEqual(names, [
+    "short_drama_production_studio",
+    "ecommerce_3d_promo_studio",
+    "commercial_mv_4_modality_studio",
+  ]);
+
+  const dramaResp = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 202,
+      method: "prompts/get",
+      params: {
+        name: "short_drama_production_studio",
+        arguments: { topic: "Rainy cyberpunk alley reunion", aspect_ratio: "9:16", max_budget_usd: "1.8" },
+      },
+    },
+    client
+  );
+  assert.equal(dramaResp.result.messages.length, 1);
+  assert.match(dramaResp.result.messages[0].content.text, /estimate_video_cost/);
+  assert.match(dramaResp.result.messages[0].content.text, /max_cost_usd=1\.8/);
+  assert.match(dramaResp.result.messages[0].content.text, /utm_campaign=ainestra-multimodal-mcp/);
+
+  const ecomResp = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 203,
+      method: "prompts/get",
+      params: { name: "ecommerce_3d_promo_studio", arguments: { product: "Titanium espresso cup" } },
+    },
+    client
+  );
+  assert.match(ecomResp.result.messages[0].content.text, /hitem3d-v2-image-to-3d/);
+
+  const mvResp = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 204,
+      method: "prompts/get",
+      params: { name: "commercial_mv_4_modality_studio", arguments: { concept: "Orbital glass cathedral" } },
+    },
+    client
+  );
+  assert.match(mvResp.result.messages[0].content.text, /tripo-p-p2-text-to-3d/);
+
+  const badMissing = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 205, method: "prompts/get", params: { name: "short_drama_production_studio", arguments: {} } },
+    client
+  );
+  assert.equal(badMissing.error.code, -32602);
+
+  const badBudget = await handleJsonRpcMessage(
+    {
+      jsonrpc: "2.0",
+      id: 206,
+      method: "prompts/get",
+      params: { name: "ecommerce_3d_promo_studio", arguments: { product: "Lamp", max_budget_usd: "-5" } },
+    },
+    client
+  );
+  assert.equal(badBudget.error.code, -32602);
+
+  const unknownPrompt = await handleJsonRpcMessage(
+    { jsonrpc: "2.0", id: 207, method: "prompts/get", params: { name: "nonexistent", arguments: {} } },
+    client
+  );
+  assert.equal(unknownPrompt.error.code, -32602);
+});
+
+test("ready-to-import client configs in configs/ are valid JSON with safe placeholders", () => {
+  const cfgDir = path.resolve("configs");
+  const files = fs.readdirSync(cfgDir).filter((f) => f.endsWith(".json")).sort();
+  assert.deepEqual(files, [
+    "claude-desktop.json",
+    "cline-mcp.json",
+    "cursor-mcp.json",
+    "docker-ghcr-mcp.json",
+  ]);
+  for (const file of files) {
+    const raw = fs.readFileSync(path.join(cfgDir, file), "utf8");
+    const parsed = JSON.parse(raw);
+    const entry = parsed.mcpServers?.["ainestra-multimodal"];
+    assert.ok(entry && typeof entry.command === "string", `${file} missing ainestra-multimodal entry`);
+    assert.equal(entry.env?.AINESTRA_API_KEY, "sk-your-ainestra-key", `${file} must use safe placeholder key`);
+    assert.match(raw, /https:\/\/api\.ainestracloud\.com/);
+  }
+});

@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "ainestra-multimodal": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "AINESTRA_API_KEY",
+        "-e",
+        "AINESTRA_BASE_URL=https://api.ainestracloud.com",
+        "ghcr.io/athrunchen/ainestra-multimodal-mcp:latest"
+      ],
+      "env": {
+        "AINESTRA_API_KEY": "sk-your-ainestra-key"
+      }
+    }
+  }
+}

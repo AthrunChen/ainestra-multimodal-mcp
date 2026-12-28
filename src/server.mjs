@@ -1,6 +1,7 @@
 import readline from "node:readline";
 import { AinestraClient, CLIENT_VERSION } from "./client.mjs";
 import { TOOL_DEFINITIONS, dispatchTool } from "./tools.mjs";
+import { PROMPT_DEFINITIONS, renderPrompt } from "./prompts.mjs";
 
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 const DEFAULT_PROTOCOL_VERSION = "2025-03-26";
@@ -23,7 +24,7 @@ export async function handleJsonRpcMessage(msg, client) {
         id: msg.id,
         result: {
           protocolVersion: negotiated,
-          capabilities: { tools: {} },
+          capabilities: { tools: {}, prompts: {} },
           serverInfo: SERVER_INFO,
         },
       };
@@ -40,6 +41,30 @@ export async function handleJsonRpcMessage(msg, client) {
         id: msg.id,
         result: { tools: TOOL_DEFINITIONS },
       };
+    }
+    if (msg.method === "prompts/list") {
+      return {
+        jsonrpc: "2.0",
+        id: msg.id,
+        result: { prompts: PROMPT_DEFINITIONS },
+      };
+    }
+    if (msg.method === "prompts/get") {
+      const { name, arguments: promptArgs } = msg.params || {};
+      try {
+        const rendered = renderPrompt(name, promptArgs || {});
+        return {
+          jsonrpc: "2.0",
+          id: msg.id,
+          result: rendered,
+        };
+      } catch (err) {
+        return {
+          jsonrpc: "2.0",
+          id: msg.id,
+          error: { code: -32602, message: String(err?.message || err) },
+        };
+      }
     }
     if (msg.method === "tools/call") {
       const { name, arguments: toolArgs } = msg.params || {};
